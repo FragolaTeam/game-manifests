@@ -1,0 +1,8 @@
+node_modules/
+scripts/generated/
+
+# Download manifests live on the `manifests` branch and are written only by GitHub Actions (docs/decisions/0009).
+.manifests/
+/*_global.json
+.idea/
+.DS_Store

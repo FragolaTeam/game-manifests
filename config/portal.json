@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "base_url": "https://raw.githubusercontent.com/FragolaTeam/game-manifests/main",
+  "manifests_base_url": "https://raw.githubusercontent.com/FragolaTeam/game-manifests/manifests",
+  "default_language": "en",
+  "languages": ["en", "es"],
+  "vocabulary": {
+    "tags": "vocabulary/tags.json",
+    "audio_languages": "vocabulary/audio_languages.json"
+  },
+  "common_settings": "common/settings.json"
+}

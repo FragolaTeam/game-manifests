@@ -1,0 +1,124 @@
+# Keeps the game manifests up to date on the `manifests` branch; it never commits to `main`. Repository settings it relies on: docs/CI.md.
+name: Update game manifests
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write # only used when PUSH_MODE is "pr"
+
+# Runs queue, never race and are never cancelled.
+concurrency:
+  group: auto-update-manifests
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: manifests
+          path: .manifests
+          fetch-depth: 0 # the publish step rebases on the branch tip
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # package.json: engines node >=24
+
+      - name: Bring in the published manifests
+        run: cp .manifests/*_global.json .
+
+      - name: Run unit tests
+        run: npm test
+
+      # The list of manifests comes from ONE place (repository.json) for staging and for moving back: two hand-written
+      # lists can drift apart, and a generator would then start from an empty file.
+      - name: Stage existing manifests
+        run: |
+          mkdir -p scripts/generated
+          for f in $(jq -r '.manifests[]' repository.json); do
+            if [ -f ".manifests/$f" ]; then cp ".manifests/$f" "scripts/generated/$f"; fi
+          done
+
+      - name: Run generators
+        run: |
+          for script in scripts/*.js; do
+            echo "::group::$script"
+            # catch the exit code, or one failing vendor aborts every other one
+            node "$script" append && status=0 || status=$?
+            echo "::endgroup::"
+            if [ $status -ne 0 ]; then
+              echo "::warning::Script $script failed with exit code $status, its manifests were left as they were."
+            fi
+          done
+
+      - name: Move generated manifests to the manifests branch
+        run: |
+          for f in $(jq -r '.manifests[]' repository.json); do
+            if [ -f "scripts/generated/$f" ]; then mv "scripts/generated/$f" ".manifests/$f"; fi
+          done
+
+      - name: Validate manifests
+        id: validate
+        env:
+          VALIDATOR_OUTPUT: ${{ runner.temp }}/validator-output
+        # The validator compares the working directory with its HEAD: run it inside the manifests checkout.
+        run: |
+          cp repository.json .manifests/
+          cd .manifests
+          node ../.github/scripts/validate_manifests.js
+          if [ -f "$VALIDATOR_OUTPUT" ]; then cat "$VALIDATOR_OUTPUT" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Detect changes
+        id: changes
+        working-directory: .manifests
+        run: |
+          if [ -n "$(git status --porcelain -- $(jq -r '.manifests[]' ../repository.json))" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push to the manifests branch
+        if: steps.changes.outputs.changed == 'true' && vars.PUSH_MODE != 'pr'
+        working-directory: .manifests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- $(jq -r '.manifests[]' ../repository.json)
+          git commit -m "automated: update game manifests"
+          git fetch origin manifests
+          git rebase FETCH_HEAD
+          git push origin HEAD:refs/heads/manifests
+
+      # A fixed branch, force-pushed on every run, and one open pull request for it.
+      - name: Open a pull request
+        if: steps.changes.outputs.changed == 'true' && vars.PUSH_MODE == 'pr'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .manifests
+        run: |
+          branch="game-manifests/auto-update"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -f -- $(jq -r '.manifests[]' ../repository.json)
+          git commit -m "automated: update game manifests"
+          git push --force origin "HEAD:refs/heads/$branch"
+          open=$(gh pr list --head "$branch" --base manifests --state open --json number --jq length)
+          if [ "$open" = 0 ]; then
+            gh pr create --head "$branch" --base manifests --title "automated: update game manifests" \
+              --body "Review this pull request to merge updated game manifests."
+          fi
+
+      # After publishing on purpose: the manifests that passed are still published.
+      - name: Fail if a manifest was rejected
+        if: steps.validate.outputs.rejected != ''
+        env:
+          REJECTED: ${{ steps.validate.outputs.rejected }}
+        run: |
+          echo "::error::Rejected and kept the committed version of: $REJECTED"
+          exit 1
