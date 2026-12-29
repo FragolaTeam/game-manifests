@@ -62,6 +62,11 @@ jobs:
           for f in $(jq -r '.manifests[]' repository.json); do
             if [ -f "scripts/generated/$f" ]; then mv "scripts/generated/$f" ".manifests/$f"; fi
           done
+          # File indexes named by a manifest (Elementa). Published ones are never rewritten: each has its own name.
+          if [ -d scripts/generated/indexes ]; then
+            mkdir -p .manifests/indexes
+            cp -r scripts/generated/indexes/. .manifests/indexes/
+          fi
 
       - name: Validate manifests
         id: validate
@@ -89,6 +94,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f -- $(jq -r '.manifests[]' ../repository.json)
+          if [ -d indexes ]; then git add -f -- indexes; fi
           git commit -m "automated: update game manifests"
           git fetch origin manifests
           git rebase FETCH_HEAD
@@ -106,6 +112,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
           git add -f -- $(jq -r '.manifests[]' ../repository.json)
+          if [ -d indexes ]; then git add -f -- indexes; fi
           git commit -m "automated: update game manifests"
           git push --force origin "HEAD:refs/heads/$branch"
           open=$(gh pr list --head "$branch" --base manifests --state open --json number --jq length)

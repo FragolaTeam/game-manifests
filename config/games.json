@@ -113,5 +113,28 @@
       "game_background": "",
       "game_live_background": ""
     }
+  },
+  "silverpalace_global": {
+    "vendor": "elementa",
+    "status": "implemented",
+    "file": "silverpalace_global.json",
+    "display_name": "SilverPalace (Global)",
+    "name_prefix": "SilverPalace",
+    "name_suffix": "(Global)",
+    "app_id": "silver",
+    "launch_platform": "official",
+    "launch_endpoints": [
+      "https://launch-server-ob.silverpalacegame.com/api/v2/launch/getGameDataV7",
+      "https://launch-server-ob.elementagames.com/api/v2/launch/getGameDataV7"
+    ],
+    "server_public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ8VBykKJbU402qE1GM6+3Z7D4P+PDhuzi9ibuJzpNXCtsThy+I4c5DQhzA9OkjWq3QU+4TFoXU3f4lluzsACPg==",
+    "manifest_key": "vs0U9Jo1Iz3TpEfnTORHm7Eh",
+    "manifest_iv": "1aORFg5tC2AT5MBM",
+    "index_base_url": "https://raw.githubusercontent.com/FragolaTeam/game-manifests/manifests/indexes",
+    "static_assets": {
+      "game_icon": "https://silverpalace.elementagames.com/favicon.ico",
+      "game_background": "https://s.elementagames.com/uploads/file/20261212/6fae7887ce80e3f953580af4b50520c5.jpg",
+      "game_live_background": ""
+    }
   }
 }

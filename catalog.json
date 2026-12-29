@@ -65,6 +65,15 @@
         "es": "Petit Planet"
       },
       "manifest": "https://raw.githubusercontent.com/FragolaTeam/game-manifests/main/games/petit-planet/game.json"
+    },
+    {
+      "id": "silver-palace",
+      "order": 70,
+      "name": {
+        "en": "Silver Palace",
+        "es": "Silver Palace"
+      },
+      "manifest": "https://raw.githubusercontent.com/FragolaTeam/game-manifests/main/games/silver-palace/game.json"
     }
   ],
   "revisions": {
@@ -81,6 +90,9 @@
     "games/petit-planet/game.json": "e39d831213d11be5",
     "games/petit-planet/logo.avif": "d144d00069221eac",
     "games/petit-planet/poster.avif": "b7a5d241c2ee0a93",
+    "games/silver-palace/game.json": "a5748e68fcc56e83",
+    "games/silver-palace/logo.avif": "2092c33f86359e5b",
+    "games/silver-palace/poster.avif": "b671b6e30876f4b2",
     "games/wuthering-waves/game.json": "fdfc925ad49d8d33",
     "games/wuthering-waves/logo.avif": "a84cc91c5bc347da",
     "games/wuthering-waves/poster.avif": "c8278dc56a3e048b",
@@ -102,6 +114,6 @@
     "vocabulary/tag-icons/simulation.svg": "f99bfd2ec2a0bccd",
     "vocabulary/tag-icons/stylized.svg": "dbdbd7fc74d6a763",
     "vocabulary/tag-icons/turn-based.svg": "16de8e65875e876b",
-    "vocabulary/tags.json": "3ae08e1e8c652f4e"
+    "vocabulary/tags.json": "4d0dae92162bfe42"
   }
 }

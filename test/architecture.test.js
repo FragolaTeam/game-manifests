@@ -29,7 +29,7 @@ test('the validator gate depends on no project code, only on config/allowed_host
 });
 
 test('every scripts/*.js is run by CI as a generator, so each must expose generateManifest and a CLI entry point', () => {
-    assert.deepStrictEqual(jsIn('scripts').sort(), ['scripts/hoyo_manifests.js', 'scripts/kuro_manifests.js']);
+    assert.deepStrictEqual(jsIn('scripts').sort(), ['scripts/elementa_manifests.js', 'scripts/hoyo_manifests.js', 'scripts/kuro_manifests.js']);
     for (let f of jsIn('scripts')) {
         assert.strictEqual(typeof require(join(ROOT, f)).generateManifest, 'function', f);
         assert.match(read(f), /require\.main === module/, f);

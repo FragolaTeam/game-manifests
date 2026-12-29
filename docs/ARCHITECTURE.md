@@ -191,3 +191,18 @@ Other keys of an existing manifest (`paths`, `assets`, `telemetry_hosts`, other 
 well-formed entry for a version newer than `latest_version`, and checks that *all* its URLs are https and on the host
 allowlist (the preload is rewritten on every run, so the "new versions only" URL rule is not enough). A rejected
 manifest is restored to HEAD like any other.
+
+## Elementa (Silver Palace)
+
+`scripts/elementa_manifests.js` + `scripts/lib/elementa_launcher.js`. Vendor `elementa`, `DOWNLOAD_MODE_RAW`.
+
+1. `getGameDataV7` (POST, ECDH + AES-GCM body, HMAC headers; a fresh envelope per endpoint).
+2. `metadata.game_hash` holds the MD5 of the vendor's file list: same version and MD5 -> stop (assets only).
+3. Else download the file list from the first CDN node that answers, verify the MD5, decrypt it (AES-192-CBC).
+4. Publish `indexes/<biz>-<version>-<md5 prefix>.json` on the `manifests` branch: `{resource: [{dest, md5, size, url}]}`.
+   Elementa's download paths are content-addressed, so `url` differs from `dest`. `metadata.index_file` points at this
+   index and `res_list_url` at the CDN node. Index files are never rewritten.
+
+The launcher needs to support the `url` key and the `elementa` vendor; a launcher without it does not list the game.
+Updates compare each file with the new index (`game.diff` stays `[]`; Elementa's delta zips are not used). There is no
+preload. Artwork comes from `static_assets` in `config/games.json`, not from the API.

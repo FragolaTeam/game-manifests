@@ -15,6 +15,7 @@ config/*.json  <--  scripts/lib/*  <--  scripts/<vendor>_manifests.js  (generato
 | `scripts/lib/safe_fetch.js` | the only HTTP client: https, allowlist, timeout, retries, size cap | `config/allowed_hosts.json` |
 | `scripts/lib/hoyo_sophon.js` | HoYoPlay/Sophon API -> normalized state (no manifest shapes) | `safe_fetch` |
 | `scripts/lib/kuro_launcher.js` | Kuro launcher API -> normalized state | `safe_fetch`, `versions` |
+| `scripts/lib/elementa_launcher.js` | Elementa launcher API and encrypted file list -> normalized state | `safe_fetch` |
 | `scripts/lib/manifest.js` | staged-manifest I/O (`OUT_DIR`, `loadExisting`) and `mergeManifest` | `versions` |
 | `scripts/lib/games.js` | which games a generator processes (`status`) | - |
 | `scripts/lib/save_manifest.js` | refuses to write anything that is not a manifest; sets exit code 1 | - |

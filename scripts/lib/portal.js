@@ -8,7 +8,7 @@ const BIZ_RE = /^[a-z0-9]+_[a-z0-9]+$/;
 const FEATURE_NAMES = ['fps_unlock', 'wish_history', 'voice_packs'];
 const OPTION_KINDS = ['choice', 'toggle', 'number', 'text'];
 const OPTION_UIS = ['settings', 'environment'];
-const VENDORS = ['hoyoverse', 'kuro'];
+const VENDORS = ['hoyoverse', 'kuro', 'elementa'];
 const STORE_PROVIDERS = ['google-play'];
 const FPS_GAME_DIRS = ['executable_dir', 'install_root'];
 

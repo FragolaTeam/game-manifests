@@ -5,6 +5,7 @@
 ```bash
 node scripts/hoyo_manifests.js
 node scripts/kuro_manifests.js
+node scripts/elementa_manifests.js
 ```
 
 Game-specific checks:
@@ -15,6 +16,9 @@ Game-specific checks:
   appear in `game.full` (10 entries, 2 per region).
 - **`nap_global`**: `game.full` of the live version must contain many entries (the extra categories plus `game`),
   not just one. Compare the count with `TwintailTeam/game-manifests`.
+- **`silverpalace_global`** (`node scripts/elementa_manifests.js`): expects `scripts/generated/silverpalace_global.json` and one
+  file in `scripts/generated/indexes/`. `MD5 mismatch`, `authentication` or `malformed entry` errors are deliberate
+  stops. The keys in `config/games.json` are the ones of Elementa's public launcher; if they rotate, decryption fails.
 - **`wuwa_global`**: the launcher index and background endpoints, the CDN (`cdn_base_url`) and the published packs
   (`resource_packs`) are configured in `config/games.json`. Since 3.8 the endpoint is
   `prod-alicdn-gamestarter.kurogame.com/launcher/game/<app key>/G153/official/index.json` with app key

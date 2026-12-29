@@ -6,7 +6,7 @@ const HOSTS = require('../config/allowed_hosts.json');
 const REPO = require('../repository.json');
 const {hostAllowed} = require('../scripts/lib/safe_fetch');
 
-const IN_SCOPE = ['hk4e_global', 'hkrpg_global', 'nap_global', 'bh3_global', 'hyg_global', 'wuwa_global'];
+const IN_SCOPE = ['hk4e_global', 'hkrpg_global', 'nap_global', 'bh3_global', 'hyg_global', 'wuwa_global', 'silverpalace_global'];
 
 test('exactly the requested games (IN_SCOPE) are configured, all implemented and all published', () => {
     assert.deepStrictEqual(Object.keys(GAMES).sort(), [...IN_SCOPE].sort());

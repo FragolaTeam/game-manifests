@@ -53,3 +53,28 @@ test('CLI: refuses path-like names in repository.json', () => {
     assert.strictEqual(r.status, 1);
     assert.match(r.stdout, /invalid manifest file name/);
 });
+
+test('CLI: an index left behind by a rejected manifest is removed, a named one stays', () => {
+    let dir = mkdtempSync(join(tmpdir(), 'val-'));
+    let git = (...a) => execFileSync('git', a, {cwd: dir, stdio: 'ignore'});
+    mkdirSync(join(dir, '.github/scripts'), {recursive: true});
+    mkdirSync(join(dir, 'config'));
+    mkdirSync(join(dir, 'indexes'));
+    cpSync(join(ROOT, '.github/scripts/validate_manifests.js'), join(dir, '.github/scripts/validate_manifests.js'));
+    let allow = require('../config/allowed_hosts.json');
+    cpSync(join(ROOT, 'config/allowed_hosts.json'), join(dir, 'config/allowed_hosts.json'));
+    writeFileSync(join(dir, 'repository.json'), JSON.stringify({manifests: ['ok.json', 'bad.json']}));
+    git('init', '-q'); git('config', 'user.email', 't@t'); git('config', 'user.name', 't');
+    git('add', '.'); git('commit', '-qm', 'init');
+    let manifest = (name, host) => JSON.stringify({biz: 'x_global', latest_version: '1', game_versions: [{metadata: {
+        version: '1', index_file: allow.output_url_prefixes[0] + name, res_list_url: `https://${host}`}}]});
+    let index = JSON.stringify({resource: [{dest: 'a', url: 'a', md5: '0'.repeat(32), size: 1}]});
+    writeFileSync(join(dir, 'indexes/ok.json'), index);
+    writeFileSync(join(dir, 'indexes/bad.json'), index);
+    writeFileSync(join(dir, 'ok.json'), manifest('ok.json', 'sppkgprod.silverpalacegame.com'));
+    writeFileSync(join(dir, 'bad.json'), manifest('bad.json', 'evil.example'));
+    let r = spawnSync('node', ['.github/scripts/validate_manifests.js'], {cwd: dir, encoding: 'utf8'});
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.ok(existsSync(join(dir, 'indexes/ok.json')));
+    assert.ok(!existsSync(join(dir, 'indexes/bad.json')) && !existsSync(join(dir, 'bad.json')));
+});

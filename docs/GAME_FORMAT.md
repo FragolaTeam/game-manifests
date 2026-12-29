@@ -94,7 +94,7 @@ request cannot publish a changed image whose revision the launchers would never 
     "store": {"provider": "google-play", "id": "com.example"}    // where promotional images are fetched from
   },
   "library": {"folder_name": "Genshin Impact"},                  // folder under the games directory
-  "source": {"vendor": "hoyoverse|kuro", "biz": "hk4e_global", "game_id": "...", "manifest": "<raw url of <biz>.json>"},
+  "source": {"vendor": "hoyoverse|kuro|elementa", "biz": "hk4e_global", "game_id": "...", "manifest": "<raw url of <biz>.json>"},
   "install": {"executables": ["GenshinImpact.exe"], "executable_subdirs": [], "discovery_hints": ["genshin"]},
   "launch": {"compat_config": "noxalia", "steam_game_id": "0"},
   "features": { ... },                 // capabilities, see below; {} for none

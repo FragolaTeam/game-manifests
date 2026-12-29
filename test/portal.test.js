@@ -51,7 +51,9 @@ test('every game publishes real images (AVIF) and its download manifest is one t
 
 test('the launcher games and their specifics are all described (what used to be hardcoded in the launcher)', () => {
     let ids = real.games.map(g => g.id);
-    assert.deepStrictEqual(ids.sort(), ['genshin-impact', 'honkai-impact-3rd', 'honkai-star-rail', 'petit-planet', 'wuthering-waves', 'zenless-zone-zero']);
+    assert.deepStrictEqual(ids.sort(), ['genshin-impact', 'honkai-impact-3rd', 'honkai-star-rail', 'petit-planet', 'silver-palace', 'wuthering-waves', 'zenless-zone-zero']);
+    assert.deepStrictEqual(byId('silver-palace').features, {}); // no FPS unlocker
+    assert.deepStrictEqual(byId('silver-palace').settings.options, byId('wuthering-waves').settings.options.filter(o => o.id === 'graphics_api'));
     let feature = (id, f) => byId(id).features[f];
     assert.deepStrictEqual(feature('genshin-impact', 'fps_unlock').presets, [75, 90, 100, 120, 144, 165, 240]);
     assert.strictEqual(feature('genshin-impact', 'fps_unlock').uses_delays, true);

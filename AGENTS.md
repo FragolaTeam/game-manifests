@@ -10,7 +10,7 @@ download and from where. Node >= 24, CommonJS, **zero npm dependencies**, tests 
 | `npm test` | The validation gate: unit tests plus architecture and data checks. Offline (real `fetch` throws), no install, about a second. Run before and after every change; keep it green. |
 | `npm run coverage` | Same tests plus a coverage floor. Run before finishing a change. |
 | `node --test test/<name>.test.js` | One test file. |
-| `node scripts/hoyo_manifests.js append` / `kuro_manifests.js append` | Need the vendor APIs. They write only to `scripts/generated/` (git-ignored). Without network they fail closed: exit 1, nothing written. That is expected, not a regression. |
+| `node scripts/hoyo_manifests.js append` / `kuro_manifests.js append` / `elementa_manifests.js append` | Need the vendor APIs. They write only to `scripts/generated/` (git-ignored). Without network they fail closed: exit 1, nothing written. That is expected, not a regression. |
 | `npm run validate` | **Rewrites the working tree**: restores rejected manifests to HEAD and deletes rejected new ones. Do not run it with manifest edits you want to keep. |
 
 ## Where to change what
@@ -19,6 +19,7 @@ download and from where. Node >= 24, CommonJS, **zero npm dependencies**, tests 
 |----------------|-------------|-------------|
 | Adapt to a changed HoYoverse API response | `normalize*` in `scripts/lib/hoyo_sophon.js` | a test with the new payload shape |
 | Adapt to a changed Kuro response | `normalizeLauncher` in `scripts/lib/kuro_launcher.js` | idem |
+| Adapt to a changed Elementa response | `normalizeGameData` / `buildIndex` in `scripts/lib/elementa_launcher.js` | idem |
 | Change what goes into a manifest | `build*` in `scripts/<vendor>_manifests.js` | `scripts/lib/contracts.d.ts`, validator if URLs are involved |
 | Change preload behaviour | `decidePreload` in `scripts/hoyo_manifests.js` | `PRELOAD_OUTCOME`, table in `docs/STATE_MACHINES.md` (a test fails if they differ) |
 | Change what a game shows or offers in the launcher (texts, tags, images, FPS, options) | `games/<id>/game.json`, then `node scripts/tools/build_catalog.js` | `docs/GAME_FORMAT.md` when the format itself changes (a test fails when `catalog.json` is stale) |

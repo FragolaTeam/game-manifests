@@ -55,16 +55,18 @@ test('no unused imports', () => {
 const PUBLIC = {
     'scripts/hoyo_manifests.js': ['generateManifest', 'buildVersionEntry', 'buildRegionalEntry', 'buildPreloadEntry', 'buildRegionalPreloadEntry', 'resolvePreload', 'decidePreload', 'PRELOAD_OUTCOME', 'mergeManifest'],
     'scripts/kuro_manifests.js': ['generateManifest', 'buildVersionEntry', 'mergeManifest'],
+    'scripts/elementa_manifests.js': ['generateManifest', 'buildVersionEntry', 'mergeManifest'],
+    'scripts/lib/elementa_launcher.js': ['fetchGameState', 'requestGameData', 'normalizeGameData', 'decryptFileList', 'buildIndex', 'isSafePath'],
     'scripts/lib/hoyo_sophon.js': ['loadPreload', 'fetchGameState', 'fetchRegionalState', 'normalizeBuild', 'normalizePatches', 'normalizeAssets', 'LAUNCHER_ID', 'HYP', 'SOPHON'],
     'scripts/lib/kuro_launcher.js': ['fetchGameState', 'normalizeLauncher', 'normalizeBackground', 'totalSize', 'absUrl'],
     'scripts/lib/safe_fetch.js': ['getJson', 'getJsonDigest', 'postJson', 'requestJson', 'assertUrl', 'hostAllowed'],
     'scripts/lib/portal.js': ['SCHEMA', 'FEATURE_NAMES', 'OPTION_KINDS', 'validateGame', 'validateVocabulary', 'portalFilePaths', 'buildCatalog'],
     'scripts/lib/assets.js': ['ASSET_LANGUAGES', 'LOCALIZED_KEYS', 'buildAssets', 'localizedOf'],
     'scripts/lib/manifest.js': ['OUT_DIR', 'loadExisting', 'mergeManifest'],
-    'scripts/lib/save_manifest.js': ['saveManifest'],
+    'scripts/lib/save_manifest.js': ['saveManifest', 'saveText'],
     'scripts/lib/games.js': ['gamesToRun'],
     'scripts/lib/versions.js': ['cmpVersion'],
-    '.github/scripts/validate_manifests.js': ['check', 'checkUrls', 'checkPreload', 'collectUrls'],
+    '.github/scripts/validate_manifests.js': ['check', 'checkUrls', 'checkPreload', 'checkIndexes', 'collectUrls'],
 };
 test('public exports of every module are kept', () => {
     for (let [file, names] of Object.entries(PUBLIC)) {

@@ -1,10 +1,15 @@
 {
-  "_comment": "Fail-closed allowlists. api_hosts: hosts the generators may call (subdomains included). output_host_suffixes: hosts that may appear in URLs written into manifests (subdomains included). static_asset_urls: exact URLs that are allowed in manifests although their host is not allowlisted (reviewed, hard-coded in config/games.json). Add an entry only after verifying it is an official vendor domain.",
+  "_comment": "Fail-closed allowlists. api_hosts: hosts the generators may call (subdomains included). output_host_suffixes: hosts that may appear in URLs written into manifests (subdomains included). output_url_prefixes: URL prefixes of files this project publishes itself (file indexes). static_asset_urls: exact URLs that are allowed in manifests although their host is not allowlisted (reviewed, hard-coded in config/games.json). Add an entry only after verifying it is an official vendor domain.",
   "api_hosts": [
     "sg-hyp-api.hoyoverse.com",
     "sg-public-api.hoyoverse.com",
     "aki-game.net",
-    "kurogame.com"
+    "kurogame.com",
+    "launch-server-ob.silverpalacegame.com",
+    "launch-server-ob.elementagames.com",
+    "sppkgprod.silverpalacegame.com",
+    "sppkgob.silverpalacegame.com",
+    "sppkgob.elementagames.com"
   ],
   "output_host_suffixes": [
     "yuanshen.com",
@@ -15,7 +20,12 @@
     "honkaiimpact3.com",
     "hygxbgd.com",
     "aki-game.net",
-    "kurogame.com"
+    "kurogame.com",
+    "silverpalacegame.com",
+    "elementagames.com"
+  ],
+  "output_url_prefixes": [
+    "https://raw.githubusercontent.com/FragolaTeam/game-manifests/manifests/indexes/"
   ],
   "static_asset_urls": [
     "https://cdn2.steamgriddb.com/icon_thumb/9d435d2e017f7a7384f4e1c6a6f2d169.png"

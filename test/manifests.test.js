@@ -25,7 +25,7 @@ for (let file of listed) {
     let game = games.find(g => g.file === file);
 
     test(`${file}: passes the publishing gate (shape, https, allowlisted hosts, preload)`, () => {
-        assert.strictEqual(check(null, text, {allowedHostSuffixes: allow.output_host_suffixes, allowedUrls: allow.static_asset_urls}), null);
+        assert.strictEqual(check(null, text, {allowedHostSuffixes: allow.output_host_suffixes, allowedUrls: allow.static_asset_urls, allowedUrlPrefixes: allow.output_url_prefixes}), null);
     });
 
     test(`${file}: versions are unique, newest first, and latest_version is the newest`, () => {

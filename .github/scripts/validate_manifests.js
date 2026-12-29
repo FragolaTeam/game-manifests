@@ -7,7 +7,7 @@
 //   1. brand-new (untracked) manifests are validated too and deleted if rejected;
 //   2. repository.json entries must be plain "<name>.json" file names;
 //   3. every URL in a *new* version must point to an allowlisted vendor host, or be one of the exact reviewed
-//      static URLs (supply-chain guard);
+//      static URLs or under a published-index prefix (supply-chain guard), and every newly named index is checked;
 //   4. `extra.preload` (rewritten on every run) must be `{}` or a well-formed entry for a version newer than
 //      latest_version, and ALL of its URLs must be allowlisted (it is not covered by the "new version" rule above).
 const {readFileSync, appendFileSync, unlinkSync} = require('fs');
@@ -36,7 +36,7 @@ function collectUrls(node, out = []) {
     return out;
 }
 
-function checkUrls(next, prev, suffixes, exactUrls = []) {
+function checkUrls(next, prev, suffixes, exactUrls = [], prefixes = []) {
     let known = new Set(((prev && Array.isArray(prev.game_versions)) ? prev.game_versions : []).map(v => v?.metadata?.version));
     for (let v of next.game_versions) {
         if (known.has(v?.metadata?.version)) continue; // already accepted earlier
@@ -45,6 +45,8 @@ function checkUrls(next, prev, suffixes, exactUrls = []) {
             let url;
             try { url = new URL(u); } catch { return `version ${v?.metadata?.version} has an invalid URL`; }
             if (url.protocol !== 'https:') return `version ${v?.metadata?.version} has a non-https URL (${url.origin})`;
+            // `url.href` has dot segments resolved, so a prefix cannot be escaped with "..".
+            if (prefixes.some(p => url.href.startsWith(p))) continue;
             if (!hostOk(url.hostname, suffixes)) return `version ${v?.metadata?.version} references host not on the allowlist: ${url.hostname}`;
         }
     }
@@ -70,6 +72,32 @@ function checkPreload(next, suffixes, exactUrls = []) {
     return null;
 }
 
+const isSafePath = p => typeof p === 'string' && !/[\\?#\0\r\n]|:\/\//.test(p)
+    && p.split('/').every(s => s !== '' && s !== '.' && s !== '..');
+
+// Versions that point at an index this project publishes (under `prefixes`): the index decides what gets downloaded, so
+// it is checked whenever an entry names a new one, including a rebuilt entry of an already published version.
+// readIndex(name) returns the file's text, or throws.
+function checkIndexes(next, prev, suffixes, prefixes, readIndex) {
+    let before = new Set((prev?.game_versions || []).map(v => v?.metadata?.index_file));
+    for (let v of next.game_versions) {
+        let url = v?.metadata?.index_file, prefix = prefixes.find(p => typeof url === 'string' && url.startsWith(p));
+        if (!prefix || before.has(url)) continue;
+        let name = url.slice(prefix.length), what = `version ${v.metadata.version} index ${name}`;
+        if (!/^[a-z0-9_.-]+\.json$/.test(name)) return `${what}: invalid file name`;
+        let base;
+        try { base = new URL(v.metadata.res_list_url); } catch { return `${what}: invalid res_list_url`; }
+        if (base.protocol !== 'https:' || !hostOk(base.hostname, suffixes)) return `${what}: res_list_url host not on the allowlist`;
+        let index;
+        try { index = JSON.parse(readIndex(name)); } catch { return `${what}: missing or not valid JSON`; }
+        let files = index?.resource;
+        if (!Array.isArray(files) || files.length === 0) return `${what}: no files`;
+        let ok = f => isSafePath(f?.dest) && isSafePath(f.url) && /^[0-9a-f]{32}$/.test(f.md5) && Number.isSafeInteger(f.size) && f.size >= 0;
+        if (!files.every(ok)) return `${what}: malformed entry`;
+    }
+    return null;
+}
+
 function check(prevText, nextText, opts = {}) {
     if (nextText === null) return "is missing";
     let next;
@@ -82,7 +110,9 @@ function check(prevText, nextText, opts = {}) {
     if (prevText !== null) { try { prev = JSON.parse(prevText); } catch { prev = null; } }
 
     if (opts.allowedHostSuffixes) {
-        let bad = checkUrls(next, prev, opts.allowedHostSuffixes, opts.allowedUrls || []);
+        let prefixes = opts.allowedUrlPrefixes || [];
+        let bad = checkUrls(next, prev, opts.allowedHostSuffixes, opts.allowedUrls || [], prefixes);
+        if (!bad && opts.readIndex) bad = checkIndexes(next, prev, opts.allowedHostSuffixes, prefixes, opts.readIndex);
         if (bad) return bad;
     }
 
@@ -109,6 +139,8 @@ if (require.main === module) {
     }
     let allow = JSON.parse(readFileSync(join(__dirname, "..", "..", "config", "allowed_hosts.json"), "utf8"));
     let suffixes = allow.output_host_suffixes, exactUrls = allow.static_asset_urls || [];
+    let prefixes = allow.output_url_prefixes || [];
+    let readIndex = name => readFileSync(join('indexes', name), 'utf8');
 
     let tracked = git("diff", "--name-only", "HEAD", "--", ...manifests).split("\n").filter(Boolean);
     let untracked = git("ls-files", "--others", "--exclude-standard", "--", ...manifests).split("\n").filter(Boolean);
@@ -119,7 +151,7 @@ if (require.main === module) {
         let prev = null, next = null;
         try { prev = git("show", `HEAD:${f}`); } catch {}
         try { next = readFileSync(f, "utf8"); } catch {}
-        let problem = check(prev, next, {allowedHostSuffixes: suffixes, allowedUrls: exactUrls});
+        let problem = check(prev, next, {allowedHostSuffixes: suffixes, allowedUrls: exactUrls, allowedUrlPrefixes: prefixes, readIndex});
         if (problem === null) {
             console.log(`ok: ${f}`);
             continue;
@@ -133,7 +165,15 @@ if (require.main === module) {
         }
         rejected.push(f);
     }
+    // A new index that no manifest names (its manifest was just rejected) must not be published.
+    let named = manifests.flatMap(f => {
+        try { return JSON.parse(readFileSync(f, "utf8")).game_versions.map(v => String(v?.metadata?.index_file).split("/").pop()); }
+        catch { return []; }
+    });
+    for (let f of git("ls-files", "--others", "--exclude-standard", "--", "indexes").split("\n").filter(Boolean)) {
+        if (!named.includes(f.split("/").pop())) unlinkSync(f);
+    }
     if (process.env.VALIDATOR_OUTPUT) appendFileSync(process.env.VALIDATOR_OUTPUT, `rejected=${rejected.join(" ")}\n`);
 }
 
-module.exports = {check, checkUrls, checkPreload, collectUrls};
+module.exports = {check, checkUrls, checkPreload, checkIndexes, collectUrls};

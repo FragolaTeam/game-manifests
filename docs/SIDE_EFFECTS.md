@@ -10,7 +10,7 @@ sequentially by CI. The inventory below says where each side effect lives, who o
 | Network (GET, read-only POST `getPatchBuild`) | `scripts/lib/safe_fetch.js` only | one request at a time, awaited | https + host allowlist on every hop, 20 s timeout per fetch, 3 retries with backoff (429/5xx/network), size cap. POST is retried, so **only read-only POSTs may use it** |
 | Response bodies | `safe_fetch.js` | released by the client | read to the cap, or cancelled when discarded (5xx, 4xx, redirect hop) (test) |
 | Timers | `AbortSignal.timeout` per fetch, `sleep` between retries | per request | nothing outlives the request; no `setInterval` |
-| File writes | `scripts/lib/save_manifest.js` only (generators), validator (`git checkout`, `unlink`) | staging dir `scripts/generated/` (git-ignored) | temp file + rename: a failed write never truncates or replaces the previous manifest (test) |
+| File writes | `scripts/lib/save_manifest.js` only (generators: manifests and `indexes/`), validator (`git checkout`, `unlink`) | staging dir `scripts/generated/` (git-ignored) | temp file + rename: a failed write never truncates or replaces the previous manifest (test) |
 | Process state | `process.exitCode = 1` in `saveManifest` | the one place a generator reports failure | documented; `saveManifest` also resolves `true`/`false` |
 | Publishing | `.github/workflows/update-manifests.yml` (`git push`, pull request) | CI job | `concurrency` serialises runs; fetch + rebase + non-force push, so a concurrent push fails the job instead of being overwritten |
 | Persistence of state between runs | the manifests themselves (`loadExisting`) | read once per game, before the network calls | one writer at a time (above); no other cache or store |

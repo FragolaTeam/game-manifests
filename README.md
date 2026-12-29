@@ -20,6 +20,7 @@ Exactly these games, nothing else:
 | Honkai Impact 3rd     | `bh3_global`   | `bh3_global.json`   | HoYoverse / Sophon chunks, 5 regions       | implemented (live API verified) |
 | Petit Planet          | `hyg_global`   | `hyg_global.json`   | HoYoverse / Sophon chunks, no diffs yet    | implemented (live API verified) |
 | Wuthering Waves       | `wuwa_global`  | `wuwa_global.json`  | Kuro / raw index file + krdiff patches     | implemented (live API verified) |
+| Silver Palace         | `silverpalace_global` | `silverpalace_global.json` | Elementa / raw, own file index | implemented (checked against archived API data, not live) |
 
 ## The launcher portal
 
@@ -61,6 +62,7 @@ config/games.json                     per-game settings and implementation statu
 config/allowed_hosts.json             fail-closed host allowlists (API hosts / output URL hosts)
 scripts/hoyo_manifests.js             HoYoverse generator (Sophon / chunk mode, single- and multi-region layouts)
 scripts/kuro_manifests.js             Kuro generator (raw mode + krdiff)
+scripts/elementa_manifests.js         Elementa generator (decrypted file list -> own index on the manifests branch)
 scripts/lib/                          shared modules, see docs/CONTRACTS.md
 scripts/tools/compare_schema.js       structural diff between two manifests
 scripts/tools/fix_doubled_diff_ids.js one-off repair of diff URLs written by older generator versions
