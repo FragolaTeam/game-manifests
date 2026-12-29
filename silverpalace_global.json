@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "display_name": "SilverPalace (Global)",
+  "biz": "silverpalace_global",
+  "latest_version": "1.0.1.0",
+  "game_versions": [
+    {
+      "metadata": {
+        "versioned_name": "SilverPalace 1.0.1.0 (Global)",
+        "version": "1.0.1.0",
+        "download_mode": "DOWNLOAD_MODE_RAW",
+        "game_hash": "b0b7a899ea3d508a587c33f5b178fb10",
+        "index_file": "https://raw.githubusercontent.com/FragolaTeam/game-manifests/manifests/indexes/silverpalace_global-1.0.1.0-b0b7a899.json",
+        "res_list_url": "https://sppkgprod.silverpalacegame.com",
+        "diff_list_url": {
+          "game": "",
+          "en_us": "",
+          "zh_cn": "",
+          "ja_jp": "",
+          "ko_kr": ""
+        }
+      },
+      "assets": {
+        "game_icon": "https://silverpalace.elementagames.com/favicon.ico",
+        "en": {
+          "game_background": "https://s.elementagames.com/uploads/file/20261212/6fae7887ce80e3f953580af4b50520c5.jpg",
+          "game_live_background": "",
+          "background_overlay": ""
+        },
+        "es": {
+          "game_background": "https://s.elementagames.com/uploads/file/20261212/6fae7887ce80e3f953580af4b50520c5.jpg",
+          "game_live_background": "",
+          "background_overlay": ""
+        }
+      },
+      "game": {
+        "full": [
+          {
+            "file_url": "https://raw.githubusercontent.com/FragolaTeam/game-manifests/manifests/indexes/silverpalace_global-1.0.1.0-b0b7a899.json",
+            "compressed_size": "47794935863",
+            "decompressed_size": "47794935863",
+            "file_hash": "a98f0f669cdb2d63f863e0ee3ce29d3a",
+            "file_path": "https://sppkgprod.silverpalacegame.com",
+            "region_code": ""
+          }
+        ],
+        "diff": []
+      },
+      "audio": {
+        "full": [],
+        "diff": []
+      }
+    }
+  ]
+}
