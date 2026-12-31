@@ -108,6 +108,36 @@ test('source, install and launch are enforced', () => {
     has(mutate('petit-planet', g => { g.launch.steam_game_id = 'abc'; }), 'launch:');
 });
 
+test('optional capabilities: live catalogue, version file and installed voice markers are enforced', () => {
+    has(mutate('petit-planet', g => { g.source.live.protocol = 'x'; }), 'source.live.protocol');
+    has(mutate('petit-planet', g => { g.source.live.branches_url = 'https://a.example/x'; }), 'branches_url');
+    has(mutate('petit-planet', g => { g.source.live.build_url = 'http://a.example/x'; }), 'build_url');
+    has(mutate('petit-planet', g => { g.install.version_file.path = '../config.ini'; }), 'version_file.path');
+    has(mutate('petit-planet', g => { g.install.version_file.path = 'game.exe'; }), 'version_file.path');
+    has(mutate('petit-planet', g => { g.install.version_file.template = 'x'; }), 'version_file.template');
+    has(mutate('genshin-impact', g => { g.features.voice_packs.installed_markers['xx-xx'] = 'a'; }), 'installed_markers');
+    has(mutate('wuthering-waves', g => { g.launch.disabled_dlls = ['a;b=n']; }), 'disabled_dlls');
+});
+
+test('launcher ticket: every field is enforced, typos included', () => {
+    const ticket = fn => mutate('silver-palace', g => fn(g.launch.launcher_ticket));
+    has(mutate('silver-palace', g => { g.launch.launcher_ticket = null; }), 'launcher_ticket: must be an object');
+    has(ticket(t => { t.driv = 'g'; }), 'driv: unknown key');
+    has(ticket(t => { t.protocol = 'pipe'; }), 'protocol');
+    for (let path of ['../x.exe', '/x.exe', 'c:/x.exe', 'a\\x.exe', '.hidden/x.exe', undefined]) has(ticket(t => { t.executable = path; }), 'executable');
+    for (let drive of ['c', 'z', 'G', 'gg']) has(ticket(t => { t.drive = drive; }), 'drive');
+    has(ticket(t => { t.mapping_prefix = 'a b'; }), 'mapping_prefix');
+    has(ticket(t => { t.mapping_size = 16; }), 'mapping_size');
+    has(ticket(t => { t.cipher.algorithm = 'rot13'; }), 'cipher');
+    has(ticket(t => { t.cipher.key = 'short'; }), 'cipher');
+    has(ticket(t => { t.cipher.iv = 'short'; }), 'cipher');
+    has(ticket(t => { t.args = '-Key'; }), 'args');
+    has(ticket(t => { t.payload = []; }), 'payload');
+    has(ticket(t => { t.args.push('{nope}'); }), 'unknown placeholder {nope}');
+    has(ticket(t => { t.payload.nested = {deeper: ['{gamedir}']}; }), 'unknown placeholder {gamedir}');
+    assert.deepStrictEqual(ticket(t => { delete t.drive; }), []); // the drive is optional
+});
+
 test('features: unknown ones and malformed fps / wish / voice data are rejected', () => {
     has(mutate('petit-planet', g => { g.features.teleport = {}; }), 'unknown feature');
     has(mutate('genshin-impact', g => { g.features.fps_unlock.presets = [90, 75]; }), 'strictly ascending');

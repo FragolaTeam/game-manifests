@@ -96,14 +96,58 @@ request cannot publish a changed image whose revision the launchers would never 
   "library": {"folder_name": "Genshin Impact"},                  // folder under the games directory
   "source": {"vendor": "hoyoverse|kuro|elementa", "biz": "hk4e_global", "game_id": "...", "manifest": "<raw url of <biz>.json>"},
   "install": {"executables": ["GenshinImpact.exe"], "executable_subdirs": [], "discovery_hints": ["genshin"]},
-  "launch": {"compat_config": "noxalia", "steam_game_id": "0"},
+  "launch": {"compat_config": "noxalia", "steam_game_id": "0"},   // optional keys: disabled_dlls, launcher_ticket
   "features": { ... },                 // capabilities, see below; {} for none
   "settings": {"overrides": {}, "options": []}
 }
 ```
 
+### Download capabilities
+
+The launcher never looks at `source.vendor` (the generators of this repository do). It decides from data:
+
+| Data | Meaning |
+| --- | --- |
+| `metadata.download_mode` of the download manifest | `DOWNLOAD_MODE_CHUNK`: chunk manifests (`game.full`), with LDiff patches in `game.diff`. `DOWNLOAD_MODE_RAW`: a file index (`index_file` + `res_list_url`). |
+| `source.live` (optional) | The vendor is asked for the live version and files. `{"protocol": "branch-build", "branches_url": "https://...{game_id}", "build_url": "https://..."}`; needs `source.game_id`. Without it, the download manifest alone is used, and a chunk game must publish one `game.full` entry per region. |
+| `launch.disabled_dlls` (optional) | Programs or DLLs of the game Wine must not run, e.g. `["KRSDKExternal.exe"]`. |
+| `install.version_file` (optional) | A `.ini` file written in the game folder after an install: `{"path": "config.ini", "template": "...{version}..."}`. |
+| `features.voice_packs.installed_markers` (optional) | `{language code: file name}`: the file an installed voice pack leaves in the game folder, so updates keep the installed languages. |
+
 `source.game_id` is required for `hoyoverse` and forbidden otherwise. `discovery_hints` are lowercase words that mark
 a folder of another launcher as likely to hold this game.
+
+### Launcher ticket (`launch.launcher_ticket`, optional)
+
+Some games quit on their own (exit code 0, usually at the first logo) unless their official launcher started them. This
+block describes what that launcher hands over, so the launcher can do the same for any game that works this way. The
+launcher starts `executable`, adds `args`, and puts `payload` (as JSON, encrypted with `cipher`, then base64) in a named
+shared-memory mapping that stays open while the game runs.
+
+| Field | Meaning |
+| --- | --- |
+| `protocol` | `shared-memory`, the only one today. A launcher ignores a block whose protocol it does not know |
+| `executable` | the program to start instead of `install.executables` (which still detects the installation), relative to the game folder, with `/` |
+| `drive` | optional letter `d`-`y`: a drive of the Wine prefix that points at the game folder, for games that fail on long paths |
+| `mapping_prefix`, `mapping_size` | the mapping is named `<prefix><32 random hex digits>`; its size in bytes |
+| `cipher` | `{"algorithm": "aes-cbc", "key": "...", "iv": "..."}`: key of 16, 24 or 32 bytes of text, iv of 16; PKCS#7 padding |
+| `args` | arguments placed right after the executable, before those of the options |
+| `payload` | any JSON object; its texts may use placeholders |
+
+Placeholders, in `args` and `payload`:
+
+| Placeholder | Value |
+| --- | --- |
+| `{key}` | the mapping name, encrypted with `cipher`, base64 |
+| `{game_dir}` | the game folder as the game sees it: `G:` with a drive, otherwise the full `Z:\...` path |
+| `{device_id}` | random id, made once per game and installation |
+| `{datetime}` | local time, `YYYY-MM-DD HH:MM:SS.000` |
+| `{timestamp}` | Unix time in seconds; a payload value that is exactly `"{timestamp}"` becomes a number |
+| `{cipher_key_base64}` | `cipher.key` in base64 |
+
+The key and iv are constants of the game's own launcher, published by
+[an-anime-team/game-integrations](https://github.com/an-anime-team/game-integrations) (GPL-3.0-or-later), where the
+Silver Palace values come from: they are not secrets of this project.
 
 ### Features (capabilities with their own data)
 
@@ -161,4 +205,4 @@ Identity (`id` = folder, unique ids, folder names and `biz`), a text for every l
 that exist (and are AVIF), `source.biz` listed in `repository.json` and `config/games.json`, executable names that
 are plain file names, features with consistent numbers (presets ascending and inside `custom`), overrides that respect
 `common/settings.json`, options that do not collide with common settings, defaults that are real choices, constraints
-that resolve, and `catalog.json` being up to date, revisions included. Every rule has a test that breaks a real game on purpose.
+that resolve, a `launcher_ticket` with only known keys and placeholders, and `catalog.json` being up to date, revisions included. Every rule has a test that breaks a real game on purpose.

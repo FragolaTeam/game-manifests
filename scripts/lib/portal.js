@@ -11,11 +11,17 @@ const OPTION_UIS = ['settings', 'environment'];
 const VENDORS = ['hoyoverse', 'kuro', 'elementa'];
 const STORE_PROVIDERS = ['google-play'];
 const FPS_GAME_DIRS = ['executable_dir', 'install_root'];
+const LIVE_PROTOCOLS = ['branch-build'];
+const TICKET_PROTOCOLS = ['shared-memory'];
+const TICKET_CIPHERS = ['aes-cbc'];
+const TICKET_KEYS = ['protocol', 'executable', 'drive', 'mapping_prefix', 'mapping_size', 'cipher', 'args', 'payload'];
+const TICKET_PLACEHOLDERS = ['key', 'game_dir', 'device_id', 'datetime', 'timestamp', 'cipher_key_base64'];
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = v => typeof v === 'string' && v.trim() !== '';
 const isInt = v => Number.isInteger(v) && v > 0;
 const safeSegment = s => isStr(s) && !/[\\/]/.test(s) && s !== '.' && s !== '..';
+const isHttps = v => isStr(v) && v.startsWith('https://');
 const safeSubdir = s => isStr(s) && !s.startsWith('/') && !s.split('/').some(p => p === '' || p === '.' || p === '..');
 
 // A map {language: text} that has a non-empty text for EVERY language of the portal: a missing translation is a
@@ -68,6 +74,8 @@ function checkFeatures(features, ctx, errors) {
             let langs = f.languages;
             if (!Array.isArray(langs) || langs.length === 0 || new Set(langs).size !== langs.length || !langs.every(l => known.includes(l))) errors.push(`${w}.languages: must be a non-empty list of distinct codes from vocabulary/audio_languages.json`);
             else if (!Array.isArray(f.default) || !f.default.every(l => langs.includes(l))) errors.push(`${w}.default: must be a list of codes from languages`);
+            let m = f.installed_markers;
+            if (m !== undefined && !(isObj(m) && Object.entries(m).every(([code, file]) => Array.isArray(langs) && langs.includes(code) && safeSegment(file)))) errors.push(`${w}.installed_markers: must map codes from languages to file names`);
         }
     }
 }
@@ -125,6 +133,49 @@ function checkOptions(settings, ctx, errors) {
     }
 }
 
+// Optional capability: the vendor can be asked for the live version and files, instead of only the download manifest.
+function checkLive(source, errors) {
+    let live = source.live;
+    if (live === undefined) return;
+    if (!isObj(live) || !LIVE_PROTOCOLS.includes(live.protocol)) return void errors.push(`source.live.protocol: must be one of ${LIVE_PROTOCOLS.join(', ')}`);
+    if (!isHttps(live.branches_url) || !live.branches_url.includes('{game_id}')) errors.push('source.live.branches_url: must be an https URL containing {game_id}');
+    if (!isHttps(live.build_url)) errors.push('source.live.build_url: must be an https URL');
+    if (!isStr(source.game_id)) errors.push('source.game_id: required by source.live');
+}
+
+// Optional: a file of the game folder the launcher writes after an install, with {version} replaced.
+function checkVersionFile(file, errors) {
+    if (file === undefined) return;
+    if (!isObj(file) || !safeSegment(file.path) || file.path.startsWith('.') || !file.path.endsWith('.ini')) errors.push('install.version_file.path: must be a plain .ini file name');
+    else if (!isStr(file.template) || !file.template.includes('{version}') || file.template.length > 1024) errors.push('install.version_file.template: text of at most 1024 characters containing {version}');
+}
+
+// Every text inside a JSON value, however deeply nested.
+const textsOf = v => typeof v === 'string' ? [v] : Array.isArray(v) || isObj(v) ? Object.values(v).flatMap(textsOf) : [];
+
+// Optional: what a game expects from its launcher before it will run. Stricter than the launcher (unknown keys and
+// placeholders are errors here) because a typo would only show up as a game that quits by itself.
+function checkLauncherTicket(ticket, errors) {
+    if (ticket === undefined) return;
+    let w = 'launch.launcher_ticket';
+    if (!isObj(ticket)) return void errors.push(`${w}: must be an object`);
+    for (let k of Object.keys(ticket)) if (!TICKET_KEYS.includes(k)) errors.push(`${w}.${k}: unknown key`);
+    if (!TICKET_PROTOCOLS.includes(ticket.protocol)) errors.push(`${w}.protocol: must be one of ${TICKET_PROTOCOLS.join(', ')}`);
+    // The launcher runs this file: it must stay inside the game folder.
+    if (!safeSubdir(ticket.executable) || /[\\:]/.test(ticket.executable) || ticket.executable.split('/').some(p => p.startsWith('.'))) errors.push(`${w}.executable: relative path inside the game folder, with "/" separators`);
+    if (ticket.drive !== undefined && !/^[d-y]$/.test(ticket.drive)) errors.push(`${w}.drive: must be one letter from d to y`);
+    if (!/^[A-Za-z0-9_]+$/.test(ticket.mapping_prefix || '')) errors.push(`${w}.mapping_prefix: letters, digits and "_" only`);
+    if (!isInt(ticket.mapping_size) || ticket.mapping_size < 64 || ticket.mapping_size > 32768) errors.push(`${w}.mapping_size: integer from 64 to 32768`);
+    let c = ticket.cipher;
+    let bytes = v => typeof v === 'string' ? Buffer.byteLength(v) : 0;
+    if (!isObj(c) || !TICKET_CIPHERS.includes(c.algorithm) || ![16, 24, 32].includes(bytes(c.key)) || bytes(c.iv) !== 16) errors.push(`${w}.cipher: must be {algorithm (${TICKET_CIPHERS.join(', ')}), key (16, 24 or 32 bytes), iv (16 bytes)}`);
+    if (!Array.isArray(ticket.args) || !ticket.args.every(a => typeof a === 'string')) errors.push(`${w}.args: must be a list of strings`);
+    if (!isObj(ticket.payload)) errors.push(`${w}.payload: must be an object`);
+    for (let text of textsOf([ticket.args, ticket.payload])) {
+        for (let [, name] of text.matchAll(/\{([a-z0-9_]+)\}/g)) if (!TICKET_PLACEHOLDERS.includes(name)) errors.push(`${w}: unknown placeholder {${name}}`);
+    }
+}
+
 // ctx: {base_url, manifests_base_url, languages, tags (vocabulary map), audio_languages, common_settings, exists(path), manifests (biz files)}
 // Returns a list of error strings ([] = valid). `folder` is the directory name under games/.
 function validateGame(game, folder, ctx) {
@@ -162,6 +213,7 @@ function validateGame(game, folder, ctx) {
         }
         if (s.vendor === 'hoyoverse' && !isStr(s.game_id)) errors.push('source.game_id: required for hoyoverse');
         if (s.vendor !== 'hoyoverse' && s.game_id !== undefined) errors.push('source.game_id: only hoyoverse games have one');
+        checkLive(s, errors);
     }
 
     let i = game.install;
@@ -170,9 +222,13 @@ function validateGame(game, folder, ctx) {
         if (!Array.isArray(i.executables) || i.executables.length === 0 || !i.executables.every(safeSegment)) errors.push('install.executables: non-empty list of file names (no folders)');
         if (!Array.isArray(i.executable_subdirs) || !i.executable_subdirs.every(safeSubdir)) errors.push('install.executable_subdirs: list of relative folders (use [] for none)');
         if (!Array.isArray(i.discovery_hints) || !i.discovery_hints.every(h => isStr(h) && h === h.toLowerCase())) errors.push('install.discovery_hints: list of lowercase words (use [] for none)');
+        checkVersionFile(i.version_file, errors);
     }
     let l = game.launch;
     if (!isObj(l) || !isStr(l.compat_config) || !/^\d+$/.test(l.steam_game_id || '')) errors.push('launch: must be {compat_config, steam_game_id (digits)}');
+    let dlls = l?.disabled_dlls;
+    if (dlls !== undefined && !(Array.isArray(dlls) && dlls.every(n => safeSegment(n) && !/[;=, ]/.test(n)))) errors.push('launch.disabled_dlls: list of program or DLL names');
+    checkLauncherTicket(l?.launcher_ticket, errors);
 
     checkFeatures(game.features, ctx, errors);
     checkOptions(game.settings, ctx, errors);

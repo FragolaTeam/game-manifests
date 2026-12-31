@@ -44,7 +44,33 @@
   },
   "launch": {
     "compat_config": "noxalia",
-    "steam_game_id": "0"
+    "steam_game_id": "0",
+    "launcher_ticket": {
+      "protocol": "shared-memory",
+      "executable": "SilverPalace/Binaries/Win64/SilverPalaceClient-Win64-Shipping.exe",
+      "drive": "g",
+      "mapping_prefix": "SilverPalace_",
+      "mapping_size": 2048,
+      "cipher": {
+        "algorithm": "aes-cbc",
+        "key": "vs0U9Jo1Iz3TpEfnTORHm7Eh",
+        "iv": "1aORFg5tC2AT5MBM"
+      },
+      "args": [
+        "-Key={key}",
+        "-ClickId="
+      ],
+      "payload": {
+        "account": "",
+        "env": "official_global_release",
+        "InstallDir": "{game_dir}\\SDKGamedata\\Paks",
+        "SubPlatform": "",
+        "Ticket": "|||{datetime}|{cipher_key_base64}",
+        "Timestamp": "{timestamp}",
+        "TrackId": "",
+        "DeviceUDID": "{device_id}"
+      }
+    }
   },
   "features": {},
   "settings": {
