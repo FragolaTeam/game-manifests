@@ -23,14 +23,14 @@
       "assets": {
         "game_icon": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/09/02/db01dfe29c36a283b774d295b2322b54_5536403786224870636.png",
         "en": {
-          "game_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/f4d339e8f6fe9f94d123abb5ebef49d1_1654432811875979207.webp",
-          "game_live_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/5ec745ea3d0e834498370b88a8ee767c_7681296575276399853.webm",
-          "background_overlay": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/30b0a2c498bea6b1d8600ec625a3f001_2845049284581698005.webp"
+          "game_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/29/139a2e4582741854d42384f4e7ab6edc_2182086723408764974.webp",
+          "game_live_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/29/ba158b1a89e1beb6f4cc4ffae8a940e3_7912434807464418359.webm",
+          "background_overlay": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/30/caf5ef382ff08ff62b61ce134f1880c2_4360287021625179787.webp"
         },
         "es": {
-          "game_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/f4d339e8f6fe9f94d123abb5ebef49d1_1654432811875979207.webp",
-          "game_live_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/5ec745ea3d0e834498370b88a8ee767c_7681296575276399853.webm",
-          "background_overlay": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/1ba09a14a48d567b6ac44e5d40a7183b_2604921243891546317.webp"
+          "game_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/29/139a2e4582741854d42384f4e7ab6edc_2182086723408764974.webp",
+          "game_live_background": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/29/ba158b1a89e1beb6f4cc4ffae8a940e3_7912434807464418359.webm",
+          "background_overlay": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/30/306407f6b3533708fc7bc0ad8fb791ef_4436236656600321905.webp"
         }
       },
       "game": {
